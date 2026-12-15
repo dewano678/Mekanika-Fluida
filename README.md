@@ -1,4 +1,4 @@
-# Paper 1 — Mekanika Fluida: Viskositas Oli Dongkrak Hidrolik
+# Paper 2 — Mekanika Fluida: Viskositas Oli Dongkrak Hidrolik
 
 **Judul Laporan:** Analisis Pengaruh Viskositas Oli Hidrolik terhadap Rugi Tekanan Saluran dan Efisiensi Gaya Pemompaan pada Sistem Dongkrak Hidrolik Berbasis Simulasi Python  
 **Penulis:**
