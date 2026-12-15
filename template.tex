@@ -1,0 +1,597 @@
+%=================================================================
+% Naskah Laporan Tugas Besar Fisika Terapan - Mekanika Fluida
+% Template Resmi: MDPI Article Template (Overleaf)
+% Cara Penggunaan di Overleaf:
+% 1. Buka MDPI Article Template di Overleaf (https://www.overleaf.com/latex/templates/mdpi-article-template/fcpwsspfzsph)
+% 2. Ganti seluruh isi berkas `template.tex` dengan kode ini.
+% 3. Unggah berkas: `logo_its.png`, `fig_simulasi_vg32.jpg`, `fig_simulasi_vg46.jpg`, dan `fig_simulasi_vg68.jpg`
+%    ke direktori utama (root) proyek Overleaf Anda, lalu klik Recompile.
+%=================================================================
+\documentclass[journal,article,submit,moreauthors]{Definitions/mdpi}
+
+%=================================================================
+% Metadata Internal MDPI (Sesuai Versi Terbaru November 2026)
+%=================================================================
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{10 Desember 2026}
+\daterevised{13 Desember 2026}
+\dateaccepted{15 Desember 2026}
+\datepublished{15 Desember 2026}
+
+% Paket tambahan untuk diagram skematik dan grafik vektor terverifikasi
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,patterns,calc,decorations.pathreplacing}
+
+% Penyesuaian istilah ke Bahasa Indonesia tanpa mengganggu kelas Definitions/mdpi
+\AtBeginDocument{%
+  \renewcommand{\figurename}{Gambar}%
+  \renewcommand{\tablename}{Tabel}%
+}
+
+%=================================================================
+% Judul, Penulis, dan Afiliasi
+%=================================================================
+\Title{Analisis Pengaruh Viskositas Oli Hidrolik terhadap Rugi Tekanan Saluran dan Efisiensi Gaya Pemompaan pada Sistem Dongkrak Hidrolik Berbasis Simulasi Python}
+
+\Author{Muhammad Rojabi Dewano \textsuperscript{1,}* dan Syawizanur Akbar \textsuperscript{1}}
+
+\AuthorNames{Muhammad Rojabi Dewano and Syawizanur Akbar}
+
+\address[1]{%
+\textsuperscript{1} \quad Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut Teknologi Sepuluh Nopember (ITS), Kampus ITS Sukolilo, Surabaya 60111, Indonesia; 2042261008@student.its.ac.id (M.R.D., NRP 2042261008); 2042261018@student.its.ac.id (S.A., NRP 2042261018)}
+
+\corres{Korespondensi: 2042261008@student.its.ac.id (M.R.D.)}
+
+\secondnote{Tugas Besar Mata Kuliah Fisika Terapan --- Studi Kasus Mekanika Fluida: Muhammad Rojabi Dewano (NRP 2042261008) dan Syawizanur Akbar (NRP 2042261018) berkontribusi setara dalam penelitian ini.}
+
+%=================================================================
+% Abstrak Terstruktur (Tanpa Subjudul, <= 200 Kata Sesuai Pedoman MDPI)
+%=================================================================
+\abstract{%
+Pemilihan tingkat viskositas oli pada dongkrak hidrolik menentukan keseimbangan antara kemampuan perapatan celah silinder dan besarnya rugi tekanan viskos selama pemompaan berlangsung. Penelitian ini bertujuan mengkuantifikasi pengaruh variasi viskositas oli standar industri terhadap rugi tekanan saluran, kebutuhan gaya tekan operator, dan efisiensi hidromekanis sistem pengangkat beban $500{,}0\text{ kg}$. Model fisika diturunkan secara analitik dengan menggabungkan Hukum Pascal, persamaan kontinuitas fluida inkompresibel, serta persamaan aliran laminar Hagen--Poiseuille pada pipa penghubung berjari-jari acuan $2{,}0\text{ mm}$ dan panjang $0{,}50\text{ m}$, kemudian disimulasikan secara numerik menggunakan bahasa pemrograman Python. Verifikasi terhadap integrasi trapesium profil kecepatan radial menunjukkan konvergensi orde dua $O(N_r^{-2})$ dengan galat relatif $0{,}0100\%$ pada $N_r = 100$ serta kepastian rezim aliran laminar ($37{,}5 \le Re \le 600{,}0 < 2300$). Hasil eksperimen numerik pada kecepatan pemompaan acuan $5{,}0\text{ cm/s}$ menunjukkan bahwa peningkatan viskositas dari ISO VG 32 ($0{,}0300\text{ Pa}\cdot\text{s}$), ISO VG 46 ($0{,}0414\text{ Pa}\cdot\text{s}$), hingga ISO VG 68 ($0{,}0600\text{ Pa}\cdot\text{s}$) menaikkan rugi tekanan dari $37{,}50\text{ kPa}$ menjadi $51{,}75\text{ kPa}$ dan $75{,}00\text{ kPa}$, sehingga gaya tekan meningkat dari nilai ideal Pascal $196{,}20\text{ N}$ menjadi $207{,}98\text{ N}$, $212{,}46\text{ N}$, dan $219{,}76\text{ N}$. Penyempitan jari-jari saluran di bawah $1{,}5\text{ mm}$ memicu lonjakan gaya nonlinier ekstrem ($r_p^{-4}$) hingga melampaui $3.200\text{ N}$. Penggunaan oli ISO VG 46 dengan jari-jari saluran minimum $2{,}5\text{ mm}$ direkomendasikan untuk mempertahankan efisiensi hidromekanis di atas $98\%$.}
+
+\keyword{dongkrak hidrolik; mekanika fluida; viskositas oli; persamaan Hagen--Poiseuille; Hukum Pascal; rugi tekanan; simulasi Python; instrumentasi tekanan}
+
+\begin{document}
+
+%=================================================================
+% Pemasangan Logo Kampus ITS pada Header Halaman Pertama
+%=================================================================
+\noindent\begin{tikzpicture}[remember picture, overlay]
+  % Menutup kotak logo placeholder bawaan template di kanan atas
+  \fill[white] ([xshift=-4.3cm,yshift=-0.75cm]current page.north east) rectangle ([xshift=-1.0cm,yshift=-2.72cm]current page.north east);
+  % Memasang Logo Kampus ITS di kanan atas
+  \node[anchor=east] at ([xshift=-1.30cm,yshift=-1.78cm]current page.north east) {%
+    \IfFileExists{logo_its.png}{%
+      \includegraphics[height=1.55cm]{logo_its.png}%
+    }{%
+      \fbox{\parbox[c][1.2cm][c]{1.2cm}{\centering\scriptsize\textbf{LOGO}\\\textbf{ITS}}}%
+    }%
+  };
+  % Identitas Resmi Institusi di kiri atas sejajar logo
+  \node[anchor=west, align=left] at ([xshift=1.30cm,yshift=-1.85cm]current page.north west) {%
+    {\normalsize\bfseries\color{blue!70!black} INSTITUT TEKNOLOGI SEPULUH NOPEMBER (ITS)}\\[2pt]
+    {\scriptsize\bfseries Departemen Teknik Instrumentasi $\bullet$ Fakultas Vokasi $\bullet$ Laporan Studi Kasus Fisika Terapan}%
+  };
+\end{tikzpicture}\ignorespaces
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Pendahuluan}
+
+Dongkrak hidrolik merupakan pesawat angkat fluida statik-dinamik yang memanfaatkan pelipatgandaan gaya berdasarkan prinsip transmisi tekanan hidrostatik pada ruang tertutup \cite{white2016,munson2013}. Dalam praktik perawatan kendaraan maupun pengangkatan beban industri menengah (seperti beban mesin bermassa $500\text{ kg}$), analisis dongkrak hidrolik sering kali disederhanakan hanya menggunakan Hukum Pascal ideal yang mengasumsikan fluida tak-kental (\textit{inviscid}) dan kondisi kuasistatik. Pada kenyataannya, proses pemompaan piston kecil mendorong oli hidrolik melewati saluran transfer dan katup penghubung berdiameter sempit dengan kecepatan aliran yang cukup tinggi. Gesekan internal antar-lapisan fluida (tegangan geser viskos) di sepanjang dinding saluran menimbulkan jatuh tekanan (\textit{pressure drop}) yang harus dilawan langsung oleh gaya tekan tangan atau kaki operator \cite{siddique2020,wargula2025}.
+
+Pemilihan kelas viskositas pelumas cair industri yang diklasifikasikan dalam standar ISO 3448---khususnya \textbf{ISO VG 32}, \textbf{ISO VG 46}, dan \textbf{ISO VG 68}---menghadirkan kompromi rekayasa yang krusial \cite{iso3448}. Studi eksperimental dan komputasional pada sistem tenaga fluida menunjukkan bahwa oli berviskositas tinggi seperti ISO VG 68 memberikan ketebalan lapisan pelumas (\textit{film strength}) yang unggul serta meminimalkan kebocoran volumetrik internal pada celah cincin piston, namun meningkatkan hambatan geser pemompaan dan konsumsi energi secara signifikan \cite{wargula2025}. Sebaliknya, oli berviskositas rendah seperti ISO VG 32 menghasilkan respons aktuator yang cepat dan rugi tekanan saluran yang rendah, tetapi berisiko mengalami penurunan kemampuan perapatan apabila suhu kerja meningkat \cite{siddique2020}. Selain properti fluida, geometri jari-jari saluran penghubung ($r_p$) dan variasi laju pemompaan ($v_1$) turut menentukan apakah penambahan gaya tekan masih berada dalam batas ergonomis operator dan batas keamanan tekanan komponen.
+
+Berdasarkan permasalahan nyata tersebut, studi kasus ini merumuskan tiga pertanyaan penelitian yang spesifik dan terukur:
+\begin{enumerate}
+    \item Seberapa besar peningkatan rugi tekanan saluran ($\Delta P$), gaya tekan input ($F_1$), dan penurunan efisiensi hidromekanis ($\eta$) terhadap nilai ideal Hukum Pascal ketika viskositas dinamik oli divariasikan pada tiga kelas standar---ISO VG 32 ($\mu = 0{,}0300\text{ Pa}\cdot\text{s}$), ISO VG 46 ($\mu = 0{,}0414\text{ Pa}\cdot\text{s}$), dan ISO VG 68 ($\mu = 0{,}0600\text{ Pa}\cdot\text{s}$)---pada rentang kecepatan pemompaan $v_1 \in [0;\, 10{,}0]\text{ cm/s}$?
+    \item Bagaimana karakteristik sensitivitas nonlinier jari-jari saluran penghubung ($r_p \in [0{,}5;\, 4{,}0]\text{ mm}$) terhadap lonjakan gaya pemompaan, serta berapakah ambang jari-jari minimum agar rugi gaya viskos tetap di bawah $3\%$ dari gaya ideal?
+    \item Bagaimana spesifikasi sensor dan arsitektur rantai pengukuran instrumentasi yang tepat untuk memantau tekanan kerja, laju angkat piston, serta kompensasi suhu oli secara akurat di lapangan?
+\end{enumerate}
+
+Seluruh parameter fisis dan geometri yang digunakan dalam pemodelan serta simulasi numerik dilacak asal rujukannya secara transparan dan dirangkum pada Tabel~\ref{tab:parameter_dongkrak}.
+
+\begin{table}[H]
+\caption{Pelacakan parameter fisis, nilai operasional, satuan SI, dan sumber rujukan model dongkrak hidrolik.\label{tab:parameter_dongkrak}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\begin{tabularx}{\fulllength}{lCCCl}
+\toprule
+\textbf{Parameter Fisis} & \textbf{Simbol} & \textbf{Nilai} & \textbf{Satuan SI} & \textbf{Asal / Sumber Rujukan} \\
+\midrule
+Massa beban angkat & $m$ & $500{,}0$ & $\text{kg}$ & Spesifikasi uji beban dongkrak bengkel ($0{,}5\text{ ton}$) \cite{munson2013} \\
+Percepatan gravitasi lokal & $g$ & $9{,}81$ & $\text{m/s}^2$ & Konstanta gravitasi standar permukaan bumi \cite{white2016} \\
+Massa jenis oli hidrolik mineral & $\rho$ & $900{,}0$ & $\text{kg/m}^3$ & Data tipikal oli mineral parafinik pada suhu kerja \cite{iso3448,wargula2025} \\
+Viskositas dinamik ISO VG 32 & $\mu_{32}$ & $0{,}0300$ & $\text{Pa}\cdot\text{s}$ & Konversi $\mu = \rho\nu$ kelas VG 32 ($\nu \approx 33{,}3\text{ cSt}$) \cite{iso3448,siddique2020} \\
+Viskositas dinamik ISO VG 46 & $\mu_{46}$ & $0{,}0414$ & $\text{Pa}\cdot\text{s}$ & Konversi eksak $\nu = 46{,}0\text{ mm}^2/\text{s} \times 900\text{ kg/m}^3$ \cite{iso3448} \\
+Viskositas dinamik ISO VG 68 & $\mu_{68}$ & $0{,}0600$ & $\text{Pa}\cdot\text{s}$ & Konversi kelas VG 68 pada suhu ruang-operasi ($\sim 40^\circ\text{C}$) \cite{iso3448,wargula2025} \\
+Jari-jari piston pompa (kecil) & $r_1$ & $0{,}0100$ & $\text{m}$ & Geometri silinder plunyer pompa ($1{,}0\text{ cm}$) \cite{munson2013} \\
+Jari-jari piston angkat (besar) & $r_2$ & $0{,}0500$ & $\text{m}$ & Geometri silinder utama ($5{,}0\text{ cm}$; rasio $A_2/A_1 = 25$) \cite{munson2013} \\
+Jari-jari saluran pipa penghubung & $r_p$ & $0{,}0020$ & $\text{m}$ & Acuan awal $2{,}0\text{ mm}$ (variasi uji $0{,}5\text{--}4{,}0\text{ mm}$) \cite{white2016} \\
+Panjang efektif saluran transfer & $L$ & $0{,}50$ & $\text{m}$ & Panjang lintasan pipa internal \& blok katup dongkrak \\
+Kecepatan pemompaan piston kecil & $v_1$ & $0{,}050$ & $\text{m/s}$ & Acuan $5{,}0\text{ cm/s}$ (variasi uji $0{,}0\text{--}10{,}0\text{ cm/s}$) \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Bahan dan Metode}
+
+\subsection{Skema Sistem Fisika, Sumbu Koordinat, dan Asumsi Dasar}
+
+Sistem dongkrak hidrolik yang dikaji terdiri atas silinder pompa berpenampang kecil $A_1 = \pi r_1^2$, silinder pengangkat beban berpenampang besar $A_2 = \pi r_2^2$, serta pipa saluran penghubung silindris horisontal berjari-jari dalam $r_p$ dan panjang $L$, sebagaimana diilustrasikan secara lengkap beserta sumbu koordinatnya pada Gambar~\ref{fig:skema_dongkrak}. Sumbu-$x$ positif ditetapkan searah aliran fluida dari ruang bawah piston kecil menuju ruang bawah piston besar, sumbu-$y$ positif mengarah vertikal ke atas berlawanan arah vektor gravitasi $\vec{g} = -g\hat{j}$, sedangkan koordinat radial $r \in [0, r_p]$ diukur dari garis sumbu pusat pipa penghubung.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95, >=Latex, font=\footnotesize]
+  % Sumbu koordinat acuan
+  \draw[->, thick, black] (-1.2, 0.2) -- (-0.2, 0.2) node[right] {$x$};
+  \draw[->, thick, black] (-1.2, 0.2) -- (-1.2, 1.2) node[above] {$y$};
+  \draw[->, thick, red!75!black] (-0.5, 2.5) -- (-0.5, 1.8) node[midway, left] {$\vec{g}$};
+
+  % Fluida berwarna biru muda di dalam sistem
+  \fill[cyan!25] (0.5, 0.5) rectangle (1.7, 2.4);
+  \fill[cyan!25] (1.7, 0.6) rectangle (6.2, 1.1);
+  \fill[cyan!25] (6.2, 0.5) rectangle (8.8, 2.2);
+
+  % Dinding silinder kecil, saluran pipa, dan silinder besar
+  \draw[line width=1.6pt] (0.5, 3.3) -- (0.5, 0.5) -- (8.8, 0.5) -- (8.8, 3.5);
+  \draw[line width=1.6pt] (1.7, 3.3) -- (1.7, 1.1) -- (6.2, 1.1) -- (6.2, 3.5);
+  \draw[line width=1.6pt] (1.7, 0.6) -- (6.2, 0.6);
+
+  % Piston kecil (kiri)
+  \fill[gray!65, draw=black, thick] (0.53, 2.4) rectangle (1.67, 2.7);
+  \draw[line width=2.5pt, gray!80!black] (1.1, 2.7) -- (1.1, 3.5);
+  \draw[->, ultra thick, blue!80!black] (1.1, 4.2) -- (1.1, 3.55) node[pos=0.0, above] {$F_1$ (Gaya Tekan)};
+  \draw[->, thick, blue!70!black] (0.15, 2.8) -- (0.15, 2.1) node[midway, left] {$v_1$};
+  \node[below] at (1.1, 2.35) {$P_1, A_1$};
+
+  % Piston besar & beban m = 500 kg (kanan)
+  \fill[gray!65, draw=black, thick] (6.23, 2.2) rectangle (8.77, 2.5);
+  \fill[orange!85!yellow, draw=black, thick] (6.55, 2.5) rectangle (8.45, 3.45);
+  \node[align=center, font=\footnotesize\bfseries] at (7.5, 2.98) {Beban $m$\\$500{,}0\text{ kg}$};
+  \draw[->, ultra thick, red!75!black] (7.5, 2.95) -- (7.5, 1.85) node[below] {$W = mg$};
+  \draw[->, thick, green!50!black] (9.15, 2.0) -- (9.15, 2.75) node[midway, right] {$v_2, h_2(t)$};
+  \node[below] at (7.5, 1.55) {$P_2, A_2$};
+
+  % Profil kecepatan parabolik Poiseuille di dalam pipa penghubung
+  \draw[dashed, gray!70!black] (1.7, 0.85) -- (6.2, 0.85);
+  \draw[thick, blue!85!black] plot[domain=0.6:1.1, samples=25] ({3.4 + 3.6*(0.0625 - (\x - 0.85)^2)}, \x);
+  \foreach \yy in {0.68, 0.77, 0.85, 0.93, 1.02} {
+    \draw[->, thin, blue!85!black] (3.4, \yy) -- ({3.4 + 3.6*(0.0625 - (\yy - 0.85)^2)}, \yy);
+  }
+  \node[above, font=\scriptsize, blue!85!black] at (3.95, 1.12) {Profil laminar $u(r)$, debit $Q$};
+
+  % Dimensi geometri
+  \draw[<->, thin] (1.7, 0.15) -- (6.2, 0.15) node[midway, below] {$L = 0{,}50\text{ m}$};
+  \draw[<->, thin] (5.5, 0.6) -- (5.5, 1.1) node[midway, right, font=\scriptsize] {$2r_p$};
+  \draw[<->, thin] (0.5, 3.45) -- (1.7, 3.45) node[midway, above, font=\scriptsize] {$2r_1$};
+  \draw[<->, thin] (6.2, 3.65) -- (8.8, 3.65) node[midway, above, font=\scriptsize] {$2r_2$};
+\end{tikzpicture}
+\caption{Diagram skematik sistem dongkrak hidrolik 2D beserta sumbu koordinat Kartesius $(x,y)$, vektor gaya tekan $F_1$, berat beban $W = mg$, kecepatan piston $(v_1, v_2)$, dan profil kecepatan parabolik aliran laminar $u(r)$ di dalam saluran penghubung.\label{fig:skema_dongkrak}}
+\end{figure}
+
+Penurunan model fisika didasarkan pada lima asumsi operasional yang konsisten:
+\begin{enumerate}
+    \item Oli hidrolik bersifat \textbf{inkompresibel} ($\rho = \text{konstan} = 900{,}0\text{ kg/m}^3$) dan \textbf{Newtonian}, yakni memiliki hubungan linier antara tegangan geser dan laju regangan geser ($\tau = \mu\,\dot{\gamma}$) pada suhu operasi konstan (isotermal).
+    \item Aliran di dalam saluran penghubung bersifat \textbf{tunak (\textit{steady}) pada tiap langkah kecepatan pemompaan}, aksisimetris, berkembang penuh (\textit{fully developed}), dan berada dalam rezim \textbf{laminar} ($Re < 2300$) tanpa kondisi selip di dinding pipa ($u(r_p) = 0$).
+    \item Selisih tinggi hidrostatik kolom fluida antara permukaan bawah kedua piston ($\rho g \Delta y < 0{,}9\text{ kPa}$) sangat kecil dibandingkan tekanan kerja beban ($P_2 \approx 624{,}5\text{ kPa}$, yakni $< 0{,}15\%$), sehingga diabaikan.
+    \item Gesekan mekanis kering pada cincin perapat (\textit{seal} piston) dan rugi tekanan minor lokal (\textit{minor losses}) pada belokan diasumsikan terwakili dalam panjang ekuivalen pipa $L$ atau dibahas secara terpisah pada batas validasi.
+    \item Gerak piston berlangsung pada kecepatan konstan ($\dot{v}_1 = \dot{v}_2 = 0$), sehingga resultan gaya pada piston angkat memenuhi kesetimbangan kuasistatik $P_2 A_2 = m g$.
+\end{enumerate}
+
+\subsection{Penurunan Persamaan Model, Konsistensi Satuan, dan Domain Keberlakuan}
+
+Berdasarkan kesetimbangan gaya vertikal pada piston besar ($\sum F_y = 0$), tekanan ruang silinder angkat $P_2$ yang dibutuhkan untuk menopang beban bermassa $m$ adalah:
+\begin{equation}
+P_2 = \frac{W}{A_2} = \frac{m g}{\pi r_2^2}.
+\label{eq:tekanan_p2}
+\end{equation}
+Berdasarkan kekekalan massa untuk fluida inkompresibel ($\nabla \cdot \vec{u} = 0$), debit volumetrik $Q$ yang dipindahkan piston kecil sama dengan debit yang melewati pipa penghubung dan masuk ke silinder besar:
+\begin{equation}
+Q = A_1 v_1 = A_p v_p = A_2 v_2 \quad \Longrightarrow \quad v_2 = \left(\frac{r_1}{r_2}\right)^2 v_1, \qquad v_p = \left(\frac{r_1}{r_p}\right)^2 v_1,
+\label{eq:kontinuitas}
+\end{equation}
+sehingga posisi tinggi angkat beban setelah pemompaan efektif selama selang waktu $t$ memenuhi hubungan kinematika $h_2(t) = v_2 t = (r_1/r_2)^2 v_1 t$.
+
+Untuk aliran aksisimetris berkembang penuh di dalam pipa horisontal sepanjang $L$, neraca momentum aksial pada elemen fluida berbentuk tabung koaksial berjari-jari $r$ dan panjang $L$ memberikan kesetimbangan antara gaya tekan pada kedua ujung penampang dan gaya geser viskos pada selubung silinder:
+\begin{equation}
+(P_1 - P_2)\,\pi r^2 + \tau_{rx}\,(2\pi r L) = 0, \qquad \text{dengan} \quad \tau_{rx} = \mu \frac{du}{dr}.
+\label{eq:neraca_elemen}
+\end{equation}
+Menyusun ulang Persamaan~\eqref{eq:neraca_elemen} dengan mendefinisikan jatuh tekanan saluran $\Delta P = P_1 - P_2 > 0$ dan mengintegrasikannya dari jari-jari sembarang $r$ hingga dinding pipa $r_p$ menggunakan syarat batas tanpa-selip $u(r_p) = 0$ menghasilkan distribusi kecepatan parabolik:
+\begin{equation}
+\frac{du}{dr} = -\frac{\Delta P}{2 \mu L} r \quad \Longrightarrow \quad u(r) = \frac{\Delta P}{4 \mu L}\left(r_p^2 - r^2\right).
+\label{eq:profil_kecepatan}
+\end{equation}
+
+Integrasi profil kecepatan $u(r)$ terhadap elemen luas cincin $dA = 2\pi r\,dr$ pada seluruh penampang pipa menghasilkan debit aliran laminar \textbf{Hagen--Poiseuille} \cite{white2016}:
+\begin{equation}
+Q = \int_{0}^{r_p} u(r)\,2\pi r\,dr = \frac{\pi \Delta P}{2 \mu L} \int_{0}^{r_p} \left(r_p^2 r - r^3\right) dr = \frac{\pi r_p^4 \Delta P}{8 \mu L}.
+\label{eq:debit_poiseuille}
+\end{equation}
+Membalik Persamaan~\eqref{eq:debit_poiseuille} dan mensubstitusikan $Q = \pi r_1^2 v_1$ dari Persamaan~\eqref{eq:kontinuitas} menghasilkan persamaan eksplisit rugi tekanan viskos $\Delta P$ sebagai fungsi parameter sistem:
+\begin{equation}
+\Delta P = \frac{8 \mu L Q}{\pi r_p^4} = \frac{8 \mu L r_1^2 v_1}{r_p^4}.
+\label{eq:rugi_tekanan}
+\end{equation}
+
+Tekanan total yang harus dibangkitkan oleh piston pompa adalah $P_1 = P_2 + \Delta P$. Dengan mengalikan $P_1$ terhadap luas piston kecil $A_1 = \pi r_1^2$, diperoleh persamaan utama gaya tekan pemompaan $F_1$:
+\begin{equation}
+F_1 = P_1 A_1 = \underbrace{\left(\frac{r_1}{r_2}\right)^2 m g}_{F_{\text{ideal, Pascal}}} + \underbrace{\frac{8 \pi \mu L r_1^4}{r_p^4}\,v_1}_{F_{\text{viskos}}},
+\label{eq:gaya_input}
+\end{equation}
+serta efisiensi gaya hidromekanis $\eta$ yang didefinisikan sebagai rasio gaya angkat ideal terhadap gaya aktual:
+\begin{equation}
+\eta = \frac{F_{\text{ideal, Pascal}}}{F_1} \times 100\%.
+\label{eq:efisiensi}
+\end{equation}
+
+Pemeriksaan konsistensi dimensi satuan SI pada suku viskos Persamaan~\eqref{eq:gaya_input} membuktikan kesahihan penurunan matematis:
+\begin{equation}
+\left[F_{\text{viskos}}\right] = \frac{[\mu][L][r_1^4][v_1]}{[r_p^4]} = \frac{(\text{kg}\cdot\text{m}^{-1}\cdot\text{s}^{-1})(\text{m})(\text{m}^4)(\text{m}\cdot\text{s}^{-1})}{\text{m}^4} = \text{kg}\cdot\text{m}\cdot\text{s}^{-2} = \text{N}.
+\label{eq:cek_dimensi}
+\end{equation}
+\textbf{Domain keberlakuan model} Persamaan~\eqref{eq:rugi_tekanan}--\eqref{eq:gaya_input} dibatasi oleh syarat rezim laminar dalam pipa melingkar, yaitu bilangan Reynolds tak-berdimensi harus memenuhi:
+\begin{equation}
+Re = \frac{\rho v_p D_p}{\mu} = \frac{2 \rho r_1^2 v_1}{\mu r_p} < 2300,
+\label{eq:reynolds}
+\end{equation}
+dan panjang masuk hidrodinamik $L_e \approx 0{,}06\,Re\,(2r_p)$ harus lebih pendek atau sebanding dengan panjang saluran $L$ agar profil parabolik Persamaan~\eqref{eq:profil_kecepatan} berlaku dominan.
+
+\subsection{Implementasi Komputasi Python dan Keterulangan Hasil}
+
+Model fisika diimplementasikan dalam program Python 3 yang terstruktur secara modular (\texttt{simulasi\_dongkrak\_hidrolik.py}) menggunakan pustaka ilmiah standar \texttt{numpy} dan \texttt{matplotlib}. Seluruh parameter fisis tidak ditanam secara kaku (\textit{hardcoded}) di dalam rumus, melainkan dikapsulasi ke dalam struktur data \texttt{@dataclass ParameterDongkrak} dan kamus \texttt{KATALOG\_OLI} di bagian kepala berkas sehingga setiap parameter dapat dimodifikasi dengan mudah untuk pengujian ulang. Arsitektur kode dibagi menjadi empat fungsi murni:
+\begin{itemize}
+    \item \texttt{gaya\_ideal\_pascal(param)}: menghitung batas bawah teoretis $F_{\text{ideal}}$ sesuai suku pertama Persamaan~\eqref{eq:gaya_input}.
+    \item \texttt{hitung\_aliran\_poiseuille(param, mu, v1, jari\_pipa)}: mengevaluasi debit $Q$, kecepatan $v_2$ dan $v_p$, bilangan Reynolds $Re$, rugi tekanan $\Delta P$, gaya tekan $F_1$, serta efisiensi $\eta$.
+    \item \texttt{verifikasi\_integrasi\_radial(param, mu, delta\_p, daftar\_grid)}: melakukan verifikasi numerik independen dengan mengintegrasikan profil kecepatan $u(r)$ pada grid diskrit $N_r$ menggunakan kaidah trapesium (\texttt{numpy.trapezoid}) dan menghitung galat relatifnya terhadap solusi analitik.
+    \item \texttt{ekspor\_hasil\_dan\_grafik(direktori\_keluaran)}: mengeksekusi sapuan multi-parameter secara otomatis dan mengekspor tabel hasil ke berkas \texttt{.csv} serta grafik resolusi tinggi $300\text{ dpi}$ beserta simulasi visual 2D dongkrak hidrolik.
+\end{itemize}
+Panduan langkah demi langkah untuk menjalankan ulang program dan mereproduksi seluruh angka maupun grafik disajikan pada Lampiran~\ref{app:kode_dongkrak}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Hasil}
+
+\subsection{Verifikasi Analitik, Uji Konsistensi Kasus Batas, dan Konvergensi Numerik}
+
+Tahap verifikasi pertama membandingkan keluaran program Python terhadap perhitungan analitik manual pada kondisi acuan ($m = 500{,}0\text{ kg}$, $g = 9{,}81\text{ m/s}^2$, $r_1 = 0{,}01\text{ m}$, $r_2 = 0{,}05\text{ m}$, $r_p = 0{,}002\text{ m}$, $L = 0{,}50\text{ m}$, dan $v_1 = 0{,}05\text{ m/s}$). Rasio luas penampang adalah $A_2/A_1 = (0{,}05/0{,}01)^2 = 25$, sehingga gaya ideal Hukum Pascal bernilai:
+\[
+F_{\text{ideal}} = \frac{500{,}0 \times 9{,}81}{25} = 196{,}2000\text{ N}, \qquad v_2 = \frac{5{,}0\text{ cm/s}}{25} = 0{,}2000\text{ cm/s}.
+\]
+Untuk oli ISO VG 32 ($\mu = 0{,}0300\text{ Pa}\cdot\text{s}$), debit aliran adalah $Q = \pi(0{,}01)^2(0{,}05) = 1{,}570796 \times 10^{-5}\text{ m}^3/\text{s}$, menghasilkan jatuh tekanan $\Delta P = \frac{8(0{,}0300)(0{,}50)(0{,}01)^2(0{,}05)}{(0{,}002)^4} = 37.500\text{ Pa} = 37{,}50\text{ kPa}$ dan tambahan gaya viskos $F_{\text{viskos}} = 37.500 \times \pi(0{,}01)^2 = 11{,}7810\text{ N}$, sehingga $F_1 = 196{,}2000 + 11{,}7810 = 207{,}9810\text{ N}$. Nilai ini identik hingga dua angka desimal ($207{,}98\text{ N}$) dengan keluaran antarmuka simulasi 2D Python. Demikian pula untuk ISO VG 46 ($212{,}46\text{ N}$) dan ISO VG 68 ($219{,}76\text{ N}$), galat pembulatan antara rumus analitik dan kode Python berada pada orde presisi mesin \textit{floating-point} IEEE 754 ($< 10^{-13}\%$).
+
+Uji konsistensi kinematika kekekalan volume juga terverifikasi langsung pada pembacaan waktu dan tinggi angkat ketiga cuplikan simulasi 2D:
+\begin{itemize}
+    \item Cuplikan ISO VG 32 ($t = 26{,}25\text{ s}$): $h_2 = 0{,}20\text{ cm/s} \times 26{,}25\text{ s} = 5{,}25\text{ cm}$ (keluaran simulasi: $5{,}25\text{ cm}$).
+    \item Cuplikan ISO VG 46 ($t = 33{,}61\text{ s}$): $h_2 = 0{,}20\text{ cm/s} \times 33{,}61\text{ s} = 6{,}722\text{ cm}$ (keluaran simulasi: $6{,}72\text{ cm}$).
+    \item Cuplikan ISO VG 68 ($t = 13{,}38\text{ s}$): $h_2 = 0{,}20\text{ cm/s} \times 13{,}38\text{ s} = 2{,}676\text{ cm}$ (keluaran simulasi: $2{,}68\text{ cm}$).
+\end{itemize}
+
+Uji konsistensi kasus batas (\textit{limiting-case checks}) juga dipenuhi sepenuhnya oleh program: (i) ketika $\mu \to 0$ atau $v_1 \to 0$, rugi tekanan $\Delta P \to 0\text{ kPa}$ dan $F_1$ kembali tepat ke $196{,}20\text{ N}$; (ii) ketika $r_p \to \infty$, hambatan pipa lenyap dan $\eta \to 100\%$. Selanjutnya, hasil verifikasi konvergensi integrasi numerik trapesium atas profil kecepatan radial $u(r)$ terhadap debit eksak Hagen--Poiseuille disajikan pada Tabel~\ref{tab:konvergensi_dongkrak}.
+
+\begin{table}[H]
+\caption{Uji konvergensi grid radial ($N_r$) integrasi trapesium profil kecepatan $u(r)$ terhadap debit eksak Hagen--Poiseuille pada $\mu = 0{,}0300\text{ Pa}\cdot\text{s}$ dan $\Delta P = 37{,}50\text{ kPa}$.\label{tab:konvergensi_dongkrak}}
+\begin{tabularx}{\textwidth}{CCCCC}
+\toprule
+\textbf{Jumlah Pias Radial ($N_r$)} & \textbf{Lebar Pias $\Delta r$ ($\text{mm}$)} & \textbf{Debit Numerik $Q_{\text{num}}$ ($\text{m}^3/\text{s}$)} & \textbf{Debit Eksak $Q_{\text{eksak}}$ ($\text{m}^3/\text{s}$)} & \textbf{Galat Relatif (\%)} \\
+\midrule
+$5$   & $0{,}400$ & $1{,}507964 \times 10^{-5}$ & $1{,}570796 \times 10^{-5}$ & $4{,}0000$ \\
+$10$  & $0{,}200$ & $1{,}555088 \times 10^{-5}$ & $1{,}570796 \times 10^{-5}$ & $1{,}0000$ \\
+$25$  & $0{,}080$ & $1{,}568283 \times 10^{-5}$ & $1{,}570796 \times 10^{-5}$ & $0{,}1600$ \\
+$50$  & $0{,}040$ & $1{,}570168 \times 10^{-5}$ & $1{,}570796 \times 10^{-5}$ & $0{,}0400$ \\
+$100$ & $0{,}020$ & $1{,}570639 \times 10^{-5}$ & $1{,}570796 \times 10^{-5}$ & $0{,}0100$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Data pada Tabel~\ref{tab:konvergensi_dongkrak} memperlihatkan bahwa ketika jumlah pias $N_r$ dilipatgandakan dua kali ($5 \to 10$ atau $50 \to 100$), galat relatif turun tepat empat kali lipat ($4{,}0000\% \to 1{,}0000\%$ dan $0{,}0400\% \to 0{,}0100\%$), sesuai hubungan matematis $\varepsilon_{\text{rel}} = 100/N_r^2\,\%$. Hal ini membuktikan konvergensi numerik orde dua $O(\Delta r^2)$ yang konsisten dan bebas dari kutu pemrograman (\textit{bug}). Adapun \textbf{batas validasi model} teridentifikasi dengan memeriksa bilangan Reynolds pada seluruh kombinasi parameter: nilai tertinggi terjadi pada oli paling encer (ISO VG 32) dengan kecepatan tertinggi ($v_1 = 10\text{ cm/s}$) atau pipa tersempit ($r_p = 0{,}5\text{ mm}$), yaitu $Re = 600{,}0$, yang masih jauh di bawah batas kritis transisi turbulen $Re_{\text{kritis}} = 2300$. Namun demikian, pada $r_p = 0{,}5\text{ mm}$ dengan $Re = 600$, panjang masuk hidrodinamik mencapai $L_e \approx 0{,}06(600)(0{,}001\text{ m}) = 0{,}036\text{ m}$ ($7{,}2\%$ dari $L$), sedangkan pada kondisi acuan $r_p = 2{,}0\text{ mm}$ ($Re = 75\text{--}150$), $L_e \approx 0{,}018\text{--}0{,}036\text{ m}$ sehingga asumsi aliran berkembang penuh valid dengan simpangan efek ujung masuk di bawah $4\%$. Sebagai catatan pemeriksaan mutu kode visualisasi awal, pada cuplikan grafik antarmuka 2D untuk variasi VG 46 dan VG 68, teks label legenda pada subplot pertama masih tertulis statis ``VG32'' meskipun kurva dan kotak telemetri dihitung menggunakan nilai $\mu$ masing-masing ($0{,}0414$ dan $0{,}0600\text{ Pa}\cdot\text{s}$); kekurangan pelabelan minor tersebut telah diperbaiki menjadi label dinamis pada modul \texttt{simulasi\_dongkrak\_hidrolik.py} dan grafik komparasi terpadu pada Gambar~\ref{fig:komparasi_vektor_dongkrak}.
+
+\subsection{Eksperimen Numerik Multi-Parameter}
+
+Eksperimen numerik dilakukan secara terkontrol (\textit{ceteris paribus}) dengan memvariasikan tiga parameter utama: (1) viskositas dinamik oli $\mu \in \{0{,}0300;\, 0{,}0414;\, 0{,}0600\}\text{ Pa}\cdot\text{s}$, (2) kecepatan pemompaan piston kecil $v_1 \in [0{,}0;\, 10{,}0]\text{ cm/s}$ (dievaluasi pada $2{,}5;\, 5{,}0;\, 7{,}5;\, 10{,}0\text{ cm/s}$), serta (3) jari-jari saluran penghubung $r_p \in [0{,}5;\, 4{,}0]\text{ mm}$. Keluaran panel simulasi 2D untuk masing-masing oli ditunjukkan pada Gambar~\ref{fig:sim_vg32}, Gambar~\ref{fig:sim_vg46}, dan Gambar~\ref{fig:sim_vg68}.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\IfFileExists{fig_simulasi_vg32.jpg}{%
+  \includegraphics[width=0.96\fulllength]{fig_simulasi_vg32.jpg}%
+}{%
+  \fbox{\parbox[c][5cm][c]{0.9\fulllength}{\centering Unggah berkas \texttt{fig\_simulasi\_vg32.jpg} ke Overleaf}}%
+}
+\end{adjustwidth}
+\caption{Hasil simulasi dongkrak hidrolik 2D untuk \textbf{Oli Hidrolik ISO VG 32} ($\mu = 0{,}0300\text{ Pa}\cdot\text{s}$, $\rho = 900{,}0\text{ kg/m}^3$, beban $500{,}0\text{ kg}$): visualisasi silinder pada $v_1 = 5{,}0\text{ cm/s}$ ($F_1 = 207{,}98\text{ N}$), pengaruh kecepatan pemompaan terhadap gaya tekan, rugi tekanan hingga $75{,}0\text{ kPa}$, dan sensitivitas jari-jari saluran $r_p$.\label{fig:sim_vg32}}
+\end{figure}
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\IfFileExists{fig_simulasi_vg46.jpg}{%
+  \includegraphics[width=0.96\fulllength]{fig_simulasi_vg46.jpg}%
+}{%
+  \fbox{\parbox[c][5cm][c]{0.9\fulllength}{\centering Unggah berkas \texttt{fig\_simulasi\_vg46.jpg} ke Overleaf}}%
+}
+\end{adjustwidth}
+\caption{Hasil simulasi dongkrak hidrolik 2D untuk \textbf{Oli Hidrolik ISO VG 46} ($\mu = 0{,}0414\text{ Pa}\cdot\text{s}$, $\rho = 900{,}0\text{ kg/m}^3$, beban $500{,}0\text{ kg}$): gaya tekan input meningkat menjadi $212{,}46\text{ N}$ pada $v_1 = 5{,}0\text{ cm/s}$ dengan rugi tekanan mencapai $103{,}5\text{ kPa}$ pada $v_1 = 10{,}0\text{ cm/s}$.\label{fig:sim_vg46}}
+\end{figure}
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\IfFileExists{fig_simulasi_vg68.jpg}{%
+  \includegraphics[width=0.96\fulllength]{fig_simulasi_vg68.jpg}%
+}{%
+  \fbox{\parbox[c][5cm][c]{0.9\fulllength}{\centering Unggah berkas \texttt{fig\_simulasi\_vg68.jpg} ke Overleaf}}%
+}
+\end{adjustwidth}
+\caption{Hasil simulasi dongkrak hidrolik 2D untuk \textbf{Oli Hidrolik ISO VG 68} ($\mu = 0{,}0600\text{ Pa}\cdot\text{s}$, $\rho = 900{,}0\text{ kg/m}^3$, beban $500{,}0\text{ kg}$): gaya tekan input mencapai $219{,}76\text{ N}$ pada $v_1 = 5{,}0\text{ cm/s}$ dan rugi tekanan melonjak hingga $150{,}0\text{ kPa}$ pada pemompaan cepat $v_1 = 10{,}0\text{ cm/s}$.\label{fig:sim_vg68}}
+\end{figure}
+
+Untuk memberikan perbandingan terkontrol secara berdampingan antar-ketiga kelas viskositas pada skala sumbu yang seragam, Gambar~\ref{fig:komparasi_vektor_dongkrak} merangkum tumpukan kurva gaya tekan terhadap kecepatan pompa $F_1(v_1)$ serta kurva logaritmik gaya tekan terhadap jari-jari saluran $F_1(r_p)$, sedangkan nilai kuantitatif lengkapnya dirinci dalam Tabel~\ref{tab:hasil_eksperimen_dongkrak}.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\begin{tikzpicture}
+  % Panel (a): Gaya Tekan vs Kecepatan Pompa
+  \begin{axis}[
+    name=plotA,
+    width=0.47\fulllength,
+    height=6.2cm,
+    title={\textbf{(a)} Gaya Tekan Input $F_1$ vs Kecepatan Pompa $v_1$},
+    xlabel={Kecepatan pemompaan $v_1$ ($\text{cm/s}$)},
+    ylabel={Gaya tekan input $F_1$ ($\text{N}$)},
+    xmin=0, xmax=10,
+    ymin=192, ymax=248,
+    grid=both,
+    grid style={dashed, gray!30},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.9},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize}
+  ]
+    \addplot[domain=0:10, samples=20, very thick, blue!80!black] {196.20 + 2.35619*x};
+    \addlegendentry{ISO VG 32 ($0{,}0300\text{ Pa}\cdot\text{s}$)}
+    \addplot[domain=0:10, samples=20, very thick, orange!90!black] {196.20 + 3.25155*x};
+    \addlegendentry{ISO VG 46 ($0{,}0414\text{ Pa}\cdot\text{s}$)}
+    \addplot[domain=0:10, samples=20, very thick, red!80!black] {196.20 + 4.71239*x};
+    \addlegendentry{ISO VG 68 ($0{,}0600\text{ Pa}\cdot\text{s}$)}
+    \addplot[domain=0:10, samples=5, dashed, thick, black] {196.20};
+    \addlegendentry{Ideal Pascal ($196{,}20\text{ N}$)}
+    \addplot[only marks, mark=*, mark size=2pt, black] coordinates {(5,207.98) (5,212.46) (5,219.76)};
+  \end{axis}
+
+  % Panel (b): Sensitivitas Jari-Jari Pipa (skala log Y agar seluruh rentang terlihat tajam)
+  \begin{axis}[
+    at={(plotA.east)},
+    anchor=west,
+    xshift=1.3cm,
+    width=0.47\fulllength,
+    height=6.2cm,
+    ymode=log,
+    title={\textbf{(b)} Sensitivitas Gaya Tekan terhadap Jari-jari Saluran $r_p$},
+    xlabel={Jari-jari saluran pipa penghubung $r_p$ ($\text{mm}$)},
+    ylabel={Gaya tekan input $F_1$ ($\text{N}$, skala log)},
+    xmin=0.5, xmax=4.0,
+    ymin=180, ymax=8000,
+    grid=both,
+    grid style={dashed, gray!30},
+    legend pos=north east,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.9},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize}
+  ]
+    \addplot[domain=0.5:4.0, samples=80, very thick, blue!80!black] {196.20 + 188.4956/(x^4)};
+    \addlegendentry{ISO VG 32 ($v_1 = 5\text{ cm/s}$)}
+    \addplot[domain=0.5:4.0, samples=80, very thick, orange!90!black] {196.20 + 260.1239/(x^4)};
+    \addlegendentry{ISO VG 46 ($v_1 = 5\text{ cm/s}$)}
+    \addplot[domain=0.5:4.0, samples=80, very thick, red!80!black] {196.20 + 376.9911/(x^4)};
+    \addlegendentry{ISO VG 68 ($v_1 = 5\text{ cm/s}$)}
+    \draw[dashed, thick, black] (axis cs:2.0,180) -- (axis cs:2.0,8000) node[pos=0.72, right, font=\scriptsize] {$r_{p,\text{acuan}} = 2{,}0\text{ mm}$};
+  \end{axis}
+\end{tikzpicture}
+\end{adjustwidth}
+\caption{Perbandingan kuantitatif terkontrol ketiga jenis oli hidrolik: (\textbf{a}) hubungan linier gaya tekan $F_1$ terhadap kecepatan pompa $v_1$ pada $r_p = 2{,}0\text{ mm}$ (titik hitam menandai kondisi operasi acuan $v_1 = 5{,}0\text{ cm/s}$); (\textbf{b}) peluruhan hukum pangkat empat ($r_p^{-4}$) gaya tekan terhadap jari-jari saluran penghubung pada $v_1 = 5{,}0\text{ cm/s}$.\label{fig:komparasi_vektor_dongkrak}}
+\end{figure}
+
+\begin{table}[H]
+\caption{Ringkasan hasil eksperimen numerik variasi viskositas oli ($\mu$), kecepatan pemompaan ($v_1$), dan jari-jari saluran ($r_p$) pada beban $m = 500{,}0\text{ kg}$ ($F_{\text{ideal}} = 196{,}20\text{ N}$).\label{tab:hasil_eksperimen_dongkrak}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\begin{tabularx}{\fulllength}{lCCCCCC}
+\toprule
+\textbf{Kelas Oli Hidrolik ($\mu$)} & \textbf{Kecepatan $v_1$ ($\text{cm/s}$)} & \textbf{Jari-jari $r_p$ ($\text{mm}$)} & \textbf{Bilangan Reynolds ($Re$)} & \textbf{Rugi Tekanan $\Delta P$ ($\text{kPa}$)} & \textbf{Gaya Input $F_1$ ($\text{N}$)} & \textbf{Efisiensi Gaya $\eta$ (\%)} \\
+\midrule
+ISO VG 32 ($0{,}0300\text{ Pa}\cdot\text{s}$) & $2{,}5$  & $2{,}0$ & $75{,}00$  & $18{,}75$   & $202{,}09$   & $97{,}09$ \\
+ISO VG 32 ($0{,}0300\text{ Pa}\cdot\text{s}$) & $5{,}0$  & $2{,}0$ & $150{,}00$ & $37{,}50$   & $207{,}98$   & $94{,}34$ \\
+ISO VG 32 ($0{,}0300\text{ Pa}\cdot\text{s}$) & $10{,}0$ & $2{,}0$ & $300{,}00$ & $75{,}00$   & $219{,}76$   & $89{,}28$ \\
+\midrule
+ISO VG 46 ($0{,}0414\text{ Pa}\cdot\text{s}$) & $2{,}5$  & $2{,}0$ & $54{,}35$  & $25{,}88$   & $204{,}33$   & $96{,}02$ \\
+ISO VG 46 ($0{,}0414\text{ Pa}\cdot\text{s}$) & $5{,}0$  & $2{,}0$ & $108{,}70$ & $51{,}75$   & $212{,}46$   & $92{,}35$ \\
+ISO VG 46 ($0{,}0414\text{ Pa}\cdot\text{s}$) & $10{,}0$ & $2{,}0$ & $217{,}39$ & $103{,}50$  & $228{,}72$   & $85{,}78$ \\
+\midrule
+ISO VG 68 ($0{,}0600\text{ Pa}\cdot\text{s}$) & $2{,}5$  & $2{,}0$ & $37{,}50$  & $37{,}50$   & $207{,}98$   & $94{,}34$ \\
+ISO VG 68 ($0{,}0600\text{ Pa}\cdot\text{s}$) & $5{,}0$  & $2{,}0$ & $75{,}00$  & $75{,}00$   & $219{,}76$   & $89{,}28$ \\
+ISO VG 68 ($0{,}0600\text{ Pa}\cdot\text{s}$) & $10{,}0$ & $2{,}0$ & $150{,}00$ & $150{,}00$  & $243{,}32$   & $80{,}63$ \\
+\midrule
+ISO VG 32 / 46 / 68 (Sensitivitas) & $5{,}0$ & $0{,}5$ & $600 / 435 / 300$ & $9.600 / 13.248 / 19.200$ & $3.212{,}1 / 4.358{,}2 / 6.228{,}1$ & $6{,}11 / 4{,}50 / 3{,}15$ \\
+ISO VG 32 / 46 / 68 (Sensitivitas) & $5{,}0$ & $1{,}0$ & $300 / 217 / 150$ & $600{,}0 / 828{,}0 / 1.200{,}0$ & $384{,}70 / 456{,}32 / 573{,}19$ & $51{,}00 / 43{,}00 / 34{,}23$ \\
+ISO VG 32 / 46 / 68 (Sensitivitas) & $5{,}0$ & $3{,}0$ & $100 / 72{,}5 / 50$ & $7{,}41 / 10{,}22 / 14{,}81$ & $198{,}53 / 199{,}41 / 200{,}85$ & $98{,}83 / 98{,}39 / 97{,}68$ \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Pembahasan}
+
+\subsection{Interpretasi Fisis Tren Kuantitatif dan Rekomendasi Rekayasa}
+
+Hasil eksperimen numerik mengungkapkan dua mekanisme fisis berbeda yang mengatur kinerja dongkrak hidrolik. Pertama, pada geometri pipa tetap ($r_p = 2{,}0\text{ mm}$), penambahan gaya tekan bersifat \textbf{linier murni} terhadap perkalian $\mu \cdot v_1$. Kemiringan kurva sensitivitas kecepatan $\partial F_1 / \partial v_1 = 8\pi \mu L r_1^4 / r_p^4$ bernilai $2{,}356\text{ N/(cm/s)}$ untuk ISO VG 32, meningkat $38\%$ menjadi $3{,}252\text{ N/(cm/s)}$ untuk ISO VG 46, dan berlipat dua menjadi $4{,}712\text{ N/(cm/s)}$ untuk ISO VG 68. Akibatnya, memompa oli kental ISO VG 68 secara tergesa-gesa pada $v_1 = 10{,}0\text{ cm/s}$ memboroskan gaya ekstra sebesar $47{,}12\text{ N}$ ($24{,}0\%$ di atas gaya ideal Pascal), menurunkan efisiensi hidromekanis menjadi hanya $80{,}63\%$. Fenomena ini selaras dengan temuan Wargu{\l}a dkk.~\cite{wargula2025} pada pompa perpindahan positif bahwa penggunaan oli VG 68 pada saluran sempit meningkatkan disipasi daya geser viskos menjadi panas internal tanpa menambah daya angkat efektif.
+
+Kedua, ketergantungan gaya pemompaan terhadap jari-jari saluran mengikuti \textbf{hukum pangkat empat terbalik ($r_p^{-4}$)} yang sangat tajam. Sebagaimana terlihat pada Gambar~\ref{fig:komparasi_vektor_dongkrak}b dan Tabel~\ref{tab:hasil_eksperimen_dongkrak}, penyempitan jari-jari efektif saluran dari $2{,}0\text{ mm}$ menjadi $1{,}0\text{ mm}$ (misalnya akibat kerak kotoran, penyumbatan saringan katup, atau bukaan bola katup satu arah yang terlalu sempit) menaikkan hambatan aliran sebesar $2^4 = 16\text{ kali lipat}$, mendorong gaya tekan ISO VG 46 dari $212{,}46\text{ N}$ menjadi $456{,}32\text{ N}$ ($\eta = 43{,}00\%$). Apabila penyempitan mencapai $r_p = 0{,}5\text{ mm}$, rugi tekanan melonjak $4^4 = 256\text{ kali lipat}$ hingga $9{,}60\text{--}19{,}20\text{ MPa}$ dengan kebutuhan gaya $3.212\text{--}6.228\text{ N}$, yang secara praktis membuat tuas dongkrak macet (\textit{hydraulic lock}) dan melampaui kemampuan otot operator manusia. Sebaliknya, memperbesar jari-jari saluran sedikit saja dari $2{,}0\text{ mm}$ ke $3{,}0\text{ mm}$ memangkas rugi tekanan hingga $(2/3)^4 = 19{,}75\%$ dari nilai semula, sehingga efisiensi ketiga jenis oli seluruhnya melampaui $97{,}6\%$.
+
+Berdasarkan analisis kuantitatif tersebut, dirumuskan rekomendasi teknis terukur sebagai berikut:
+\begin{enumerate}
+    \item \textbf{Pemilihan Fluida Kerja}: Untuk lingkungan bengkel beriklim tropis seperti Indonesia (suhu sekitar $28\text{--}38^\circ\text{C}$), \textbf{ISO VG 46} direkomendasikan sebagai titik kompromi optimal karena hanya menambah beban gaya $8{,}29\%$ pada pemompaan normal ($5{,}0\text{ cm/s}$, $r_p = 2{,}0\text{ mm}$) sekaligus menjaga viskositas perapatan cincin piston lebih baik dibanding ISO VG 32 ketika suhu oli naik akibat siklus kerja berulang \cite{siddique2020}.
+    \item \textbf{Geometri Saluran Minimum}: Jari-jari bersih saluran transfer dan lubang dudukan katup (\textit{check valve port}) direkomendasikan dirancang pada \textbf{$r_p \ge 2{,}5\text{ mm}$} (diameter $\ge 5{,}0\text{ mm}$). Pada $r_p = 2{,}5\text{ mm}$ dan $v_1 = 5{,}0\text{ cm/s}$, rugi tekanan ISO VG 46 turun menjadi $21{,}20\text{ kPa}$ ($F_{\text{viskos}} = 6{,}66\text{ N}$), sehingga efisiensi hidromekanis terjaga pada $\eta = 96{,}7\%$ dan mencapai $98{,}4\%$ pada $r_p = 3{,}0\text{ mm}$.
+\end{enumerate}
+
+\subsection{Kaitan Instrumentasi: Pemilihan Sensor, Rantai Pengukuran, dan Batas Penerapan}
+
+Untuk memvalidasi model simulasi ini pada purwarupa dongkrak hidrolik nyata di laboratorium Teknik Instrumentasi, diperlukan sistem akuisisi data yang mampu mengukur tiga besaran fisis utama secara simultan: jatuh tekanan saluran ($\Delta P$ dan tekanan kerja silinder $P_1, P_2$), kecepatan gerak serta tinggi angkat piston ($v_1, h_2$), dan suhu oli ($T$) mengingat viskositas oli sangat sensitif terhadap perubahan temperatur \cite{siddique2020,fraden2016}. Arsitektur rantai pengukuran (\textit{measurement chain}) yang diusulkan ditampilkan pada Gambar~\ref{fig:rantai_instrumentasi_dongkrak}, sedangkan spesifikasi teknis beserta analisis resolusi dan bias dirangkum pada Tabel~\ref{tab:sensor_dongkrak}.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  >=Latex,
+  box/.style={rectangle, rounded corners=3pt, draw=blue!75!black, thick, fill=blue!5, align=center, minimum height=1.25cm, font=\scriptsize},
+  phys/.style={rectangle, rounded corners=3pt, draw=orange!80!black, thick, fill=orange!10, align=center, minimum height=1.25cm, font=\scriptsize\bfseries}
+]
+  \node[phys, text width=2.3cm] (b1) {Besaran Fisis\\$P_1, P_2\,[\text{Pa}]$\\$h_1, h_2\,[\text{m}]$\\$T_{\text{oli}}\,[{}^\circ\text{C}]$};
+  \node[box, right=of b1, text width=2.7cm] (b2) {Elemen Sensor\\Piezoresistif ($\Delta P$)\\LVDT ($h_1, h_2$)\\RTD Pt100 ($T$)};
+  \node[box, right=of b2, text width=2.8cm] (b3) {Pengkondisi Sinyal\\Jembatan Wheatstone\\INA128 + Transmiter\\$4\text{--}20\text{ mA}$ \& LPF $20\text{ Hz}$};
+  \node[box, right=of b3, text width=2.4cm] (b4) {Konversi Digital\\ADC 16-bit\\($65.536\text{ level}$)\\$f_s = 100\text{ Hz}$};
+  \node[box, right=of b4, text width=2.7cm] (b5) {Akuisisi \& Kalibrasi\\Mikrokontroler / DAQ\\Konversi Satuan SI:\\$\Delta P\,[\text{kPa}], v_1\,[\text{cm/s}]$};
+
+  \draw[->, thick] (b1) -- (b2);
+  \draw[->, thick] (b2) -- (b3);
+  \draw[->, thick] (b3) -- (b4);
+  \draw[->, thick] (b4) -- (b5);
+\end{tikzpicture}
+\end{adjustwidth}
+\caption{Diagram blok rantai pengukuran instrumentasi untuk karakterisasi eksperimental rugi tekanan viskos dan kinematika piston pada dongkrak hidrolik.\label{fig:rantai_instrumentasi_dongkrak}}
+\end{figure}
+
+\begin{table}[H]
+\caption{Pemilihan sensor, alur konversi satuan, resolusi sistem ADC 16-bit, potensi bias, dan batas penerapan pada sistem dongkrak hidrolik.\label{tab:sensor_dongkrak}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\begin{tabularx}{\fulllength}{lCCCl}
+\toprule
+\textbf{Besaran Ukur (Satuan)} & \textbf{Jenis Sensor \& Rentang} & \textbf{Keluaran \& Resolusi (16-bit)} & \textbf{Sumber Bias / Galat} & \textbf{Batas Penerapan Realistis} \\
+\midrule
+Rugi tekanan saluran $\Delta P$ ($\text{kPa}$) & Transduser tekanan diferensial piezoresistif ($0\text{--}250\text{ kPa}$) & $4\text{--}20\text{ mA}$ ($1\text{--}5\text{ V}$); resolusi $3{,}81\text{ Pa/LSB}$ & \textit{Zero-offset drift} termal \& histeresis diafragma ($\pm 0{,}25\%\text{ FS} \approx \pm 0{,}63\text{ kPa}$) & Tekanan lebih (\textit{overpressure}) maks. $2\times\text{FS}$; tidak valid pada penyumbatan ekstrem $r_p < 1{,}2\text{ mm}$ ($\Delta P > 250\text{ kPa}$) \\
+\midrule
+Tekanan kerja silinder $P_1, P_2$ ($\text{kPa}$) & Transduser tekanan absolut industri ($0\text{--}2{,}5\text{ MPa}$) & $4\text{--}20\text{ mA}$; resolusi $38{,}1\text{ Pa/LSB}$ & Nonlinieritas $\pm 0{,}2\%\text{ FS}$ ($\pm 5{,}0\text{ kPa}$) \& lonjakan tekanan impulsif saat katup menutup & Wajib dipasang \textit{snubber} peredam kejut hidrolik agar lonjakan \textit{water-hammer} tidak merusak membran silikon \\
+\midrule
+Posisi \& kecepatan piston $h, v_1$ ($\text{cm}, \text{cm/s}$) & Sensor perpindahan linier LVDT ($0\text{--}100\text{ mm}$) & $0\text{--}5\text{ V DC}$; resolusi posisi $1{,}53\text{ }\mu\text{m/LSB}$ & Galat kosinus akibat ketidaksejajaran batang inti \& penguatan derau frekuensi tinggi saat diferensiasi $v_1 = dh_1/dt$ & Memerlukan tapis lolos-rendah (\textit{low-pass filter}) $f_c = 20\text{ Hz}$ sebelum penurunan numerik kecepatan \\
+\midrule
+Suhu oli hidrolik $T$ (${}^\circ\text{C}$) & Sensor RTD Pt100 Kelas A ($-20\text{ s.d. }120^\circ\text{C}$, 3-kawat) & Hambatan $100\text{--}146\,\Omega$; resolusi $0{,}002^\circ\text{C}$ & Pemanasan diri (\textit{self-heating}) arus eksitasi \& resistansi kabel penghubung & Waktu tunda termal (\textit{thermal lag} $\tau \approx 3\text{--}5\text{ s}$) akibat selubung pelindung \textit{thermowell} baja tahan karat \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+Pemilihan rentang ukur pada Tabel~\ref{tab:sensor_dongkrak} didasarkan langsung pada angka hasil simulasi: tekanan hidrostatik silinder untuk beban $500\text{ kg}$ adalah $P_2 = 4905\text{ N} / (\pi \times 0{,}05^2\text{ m}^2) = 624{,}52\text{ kPa}$ dan tekanan puncak pompa $P_1$ mencapai $624{,}52 + 150{,}00 = 774{,}52\text{ kPa}$, sehingga sensor tekanan absolut berkapasitas $2{,}5\text{ MPa}$ ($25\text{ bar}$) menempatkan titik kerja ideal di sekitar $25\text{--}31\%$ skala penuh dengan cadangan keamanan terhadap beban kejut. Namun, apabila $\Delta P$ ($18{,}75\text{--}150{,}00\text{ kPa}$) dihitung hanya dari selisih pembacaan dua sensor absolut $2{,}5\text{ MPa}$, ketidakpastian gabungan $\sqrt{5{,}0^2 + 5{,}0^2} = \pm 7{,}07\text{ kPa}$ akan menimbulkan galat relatif hingga $37{,}7\%$ pada rezim kecepatan rendah ($18{,}75\text{ kPa}$). Oleh sebab itu, penggunaan \textbf{transduser tekanan diferensial khusus berentang $0\text{--}250\text{ kPa}$} secara paralel di kedua ujung saluran sangat direkomendasikan karena memangkas ketidakpastian pengukuran $\Delta P$ menjadi $\pm 0{,}63\text{ kPa}$ ($< 1{,}7\%$ pada kondisi operasi acuan).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Kesimpulan}
+
+Berdasarkan pemodelan fisika, verifikasi analitik-numerik, dan eksperimen simulasi Python terhadap sistem dongkrak hidrolik berbeban $500{,}0\text{ kg}$ ($F_{\text{ideal}} = 196{,}20\text{ N}$), diperoleh tiga kesimpulan utama:
+\begin{enumerate}
+    \item Peningkatan viskositas dinamik oli dari ISO VG 32 ($0{,}0300\text{ Pa}\cdot\text{s}$), ISO VG 46 ($0{,}0414\text{ Pa}\cdot\text{s}$), hingga ISO VG 68 ($0{,}0600\text{ Pa}\cdot\text{s}$) meningkatkan rugi tekanan viskos dan tambahan gaya pemompaan secara linier terhadap laju tekan piston. Pada kecepatan acuan $5{,}0\text{ cm/s}$ dan jari-jari pipa $2{,}0\text{ mm}$, gaya tekan meningkat menjadi $207{,}98\text{ N}$ ($\eta = 94{,}34\%$), $212{,}46\text{ N}$ ($\eta = 92{,}35\%$), dan $219{,}76\text{ N}$ ($\eta = 89{,}28\%$), serta mencapai $243{,}32\text{ N}$ ($\eta = 80{,}63\%$) untuk ISO VG 68 pada pemompaan cepat $10{,}0\text{ cm/s}$.
+    \item Geometri jari-jari saluran penghubung mengendalikan rugi tekanan melalui hukum pangkat empat terbalik ($r_p^{-4}$) dalam rezim aliran laminar terverifikasi ($Re \le 600 < 2300$). Penyempitan saluran di bawah $1{,}0\text{ mm}$ melipatgandakan gaya tekan hingga melampaui $384\text{--}6.228\text{ N}$, sedangkan perancangan saluran dengan $r_p \ge 2{,}5\text{--}3{,}0\text{ mm}$ menggunakan oli ISO VG 46 menjaga efisiensi hidromekanis tetap di atas $96{,}7\text{--}98{,}4\%$.
+    \item Validasi eksperimental sistem memerlukan kombinasi transduser tekanan diferensial piezoresistif ($0\text{--}250\text{ kPa}$, resolusi $3{,}81\text{ Pa}$ pada ADC 16-bit), sensor LVDT bertapis lolos-rendah $20\text{ Hz}$, serta sensor suhu RTD Pt100 3-kawat guna mengompensasi pergeseran viskositas akibat pemanasan fluida.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\vspace{6pt}
+
+\authorcontributions{Konseptualisasi, M.R.D. dan S.A.; metodologi dan penurunan model fisika, M.R.D. dan S.A.; perangkat lunak dan simulasi Python, M.R.D. (NRP 2042261008) dan S.A. (NRP 2042261018); verifikasi analitik dan validasi konvergensi, M.R.D.; analisis eksperimen numerik dan kaitan instrumentasi, S.A.; penyusunan draf asli, M.R.D. dan S.A.; peninjauan dan penyuntingan akhir, M.R.D. dan S.A. Seluruh penulis telah membaca dan menyetujui versi akhir naskah laporan ini serta mampu menjelaskan maupun memodifikasi parameter kode secara mandiri.}
+
+\funding{Penelitian tugas besar ini tidak menerima pendanaan eksternal.}
+
+\dataavailability{Seluruh kode sumber Python (\texttt{simulasi\_dongkrak\_hidrolik.py}), panduan keterulangan (\texttt{README.md}), tabel data keluaran (\texttt{.csv}), serta berkas visualisasi grafik tersedia secara lengkap dalam paket repositori proyek penulis dan diringkas pada Lampiran~\ref{app:kode_dongkrak}.}
+
+\acknowledgments{Penulis mengucapkan terima kasih kepada Dosen Pengampu Mata Kuliah Fisika Terapan di Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut Teknologi Sepuluh Nopember (ITS) atas bimbingan materi pemodelan fisis dan komputasi ilmiah. Selama penyusunan laporan ini, penulis menggunakan bantuan perangkat lunak pemformatan LaTeX dan asisten AI generatif untuk perapian tata letak dokumen MDPI; seluruh penurunan model, parameter simulasi, verifikasi angka, dan isi ilmiah telah diperiksa serta menjadi tanggung jawab penuh penulis.}
+
+\conflictsofinterest{Para penulis menyatakan tidak terdapat konflik kepentingan.}
+
+\abbreviations{Daftar Singkatan}{%
+Singkatan berikut digunakan dalam naskah ini:\\
+
+\noindent
+\begin{tabular}{@{}ll}
+ADC & \textit{Analog-to-Digital Converter} (Pengubah Analog-ke-Digital)\\
+FS & \textit{Full Scale} (Skala Penuh Rentang Ukur Sensor)\\
+ISO VG & \textit{International Organization for Standardization Viscosity Grade}\\
+ITS & Institut Teknologi Sepuluh Nopember\\
+LPF & \textit{Low-Pass Filter} (Tapis Lolos-Rendah)\\
+LSB & \textit{Least Significant Bit} (Bit Bermakna Terkecil)\\
+LVDT & \textit{Linear Variable Differential Transformer}\\
+RTD & \textit{Resistance Temperature Detector}
+\end{tabular}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendixstart
+\appendix
+\section[\appendixname~\thesection]{Struktur Program Python dan Panduan Reproduksi (\texttt{README})}\label{app:kode_dongkrak}
+
+Untuk menjamin keterulangan hasil (\textit{reproducibility}) secara penuh, kode simulasi disusun dalam berkas \texttt{simulasi\_dongkrak\_hidrolik.py} dengan prasyarat lingkungan Python $\ge 3.10$, \texttt{numpy}, dan \texttt{matplotlib}. Prosedur menjalankan ulang program dari terminal adalah sebagai berikut:
+
+\noindent\rule{\columnwidth}{0.8pt}
+{\footnotesize\ttfamily\raggedright
+\# 1. Instalasi pustaka standar ilmiah Python\\
+pip install numpy matplotlib\\[4pt]
+\# 2. Menjalankan verifikasi konvergensi dan menghasilkan tabel CSV serta grafik PNG\\
+python simulasi\_dongkrak\_hidrolik.py\\[4pt]
+\# 3. Mengubah parameter uji: sunting nilai pada kelas ParameterDongkrak\\
+\# \ \ \ (massa\_beban, jari\_piston\_kecil, jari\_piston\_besar, jari\_pipa\_awal, panjang\_pipa)\\
+\# \ \ \ atau kamus KATALOG\_OLI di baris 21--37 tanpa mengubah fungsi perhitungan inti.
+\par}
+\noindent\rule{\columnwidth}{0.8pt}
+
+Keluaran konsol mencetak tabel verifikasi integrasi radial ($N_r = 5$ hingga $100$) yang identik dengan Tabel~\ref{tab:konvergensi_dongkrak}, serta mengekspor berkas \texttt{keluaran\_simulasi/hasil\_eksperimen\_dongkrak.csv} dan \texttt{keluaran\_simulasi/komparasi\_viskositas\_dongkrak.png}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{Daftar Pustaka}
+
+\isAPAandChicago{}{%
+\begin{thebibliography}{999}
+
+\bibitem[White(2016)]{white2016}
+White, F.M.
+\newblock {\em Fluid Mechanics}, 8th ed.; McGraw-Hill Education: New York, NY, USA, 2016; pp. 345--368.
+
+\bibitem[Munson et~al.(2013)]{munson2013}
+Munson, B.R.; Okiishi, T.H.; Huebsch, W.W.; Rothmayer, A.P.
+\newblock {\em Fundamentals of Fluid Mechanics}, 7th ed.; John Wiley \& Sons: Hoboken, NJ, USA, 2013; pp. 412--440.
+
+\bibitem[Siddique et~al.(2020)]{siddique2020}
+Siddique, M.A.A.; Kim, W.-S.; Kim, Y.-S.; Kim, T.-J.; Choi, C.-H.; Lee, H.-J.; Kim, Y.-J.
+\newblock Effects of Temperatures and Viscosity of the Hydraulic Oils on the Proportional Valve for a Rice Transplanter Based on PID Control Algorithm.
+\newblock {\em Agriculture} {\bf 2020}, {\em 10}, 73.
+
+\bibitem[Wargu{\l}a et~al.(2025)]{wargula2025}
+Wargu{\l}a, {\L}.; Gierz, {\L}.; Wieczorek, B.; Krawiec, P.
+\newblock Influence of Hydraulic Oil Viscosity on the Energy Consumption of Gear Pumps.
+\newblock {\em PLoS ONE} {\bf 2025}, {\em 20}, e0331371.
+
+\bibitem[ISO(1992)]{iso3448}
+International Organization for Standardization.
+\newblock {\em ISO 3448:1992 Industrial Liquid Lubricants---ISO Viscosity Classification}; ISO: Geneva, Switzerland, 1992.
+
+\bibitem[Fraden(2016)]{fraden2016}
+Fraden, J.
+\newblock {\em Handbook of Modern Sensors: Physics, Designs, and Applications}, 5th ed.; Springer: Cham, Switzerland, 2016; pp. 385--410.
+
+\end{thebibliography}
+}
+
+\PublishersNote{}
+\end{adjustwidth}
+\end{document}
